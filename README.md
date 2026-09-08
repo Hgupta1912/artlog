@@ -80,23 +80,80 @@ ___
 - Frontend: Netlify
 - Backend: Render
 - Database: Neon (managed PostgreSQL)
+- Dockerized frontend and backend, with Docker Compose for local multi-container development
 
 ---
 
 ## Running it locally
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- A PostgreSQL database (Neon, or any Postgres instance)
-- A Cloudinary account (for image uploads)
+### Option 1: Docker Compose
 
-### 1. Clone the repo
+#### Prerequisites
+
+- Docker Desktop
+- A PostgreSQL database
+- A Cloudinary account
+
+#### 1. Clone the repo:
+
 ```bash
 git clone https://github.com/your-username/huemetry.git
 cd huemetry
 ```
 
-### 2. Set up the server
+#### 2. Create a `.env` file in `server/` with:
+
+```env
+DATABASE_URL=your_postgres_connection_string
+JWT_SECRET=your_jwt_secret
+FRONTEND_URL=http://localhost:4173
+SERVER_PORT=3000
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+```
+
+If PostgreSQL is running directly on the host machine rather than in Docker, the Dockerized backend must connect to the host rather than `localhost`. On Docker Desktop, this can be done with `host.docker.internal`.
+
+#### 3. Build and start the frontend and backend:
+
+```bash
+docker compose up --build
+```
+
+Or run them in the background:
+
+```bash
+docker compose up -d --build
+```
+
+The frontend is available at `http://localhost:4173`.
+
+The backend API is available at `http://localhost:3000`.
+
+##### Useful Docker Compose commands:
+
+```bash
+docker compose ps
+docker compose logs -f
+docker compose logs -f server
+docker compose down
+```
+
+### Option 2: Run without Docker
+
+#### Prerequisites
+- Node.js (v18+ recommended)
+- A PostgreSQL database (Neon, or any Postgres instance)
+- A Cloudinary account (for image uploads)
+
+#### 1. Clone the repo
+```bash
+git clone https://github.com/your-username/huemetry.git
+cd huemetry
+```
+
+#### 2. Set up the server
 ```bash
 cd server
 npm install
@@ -117,7 +174,7 @@ npx prisma migrate dev
 npm run dev
 ```
 
-### 3. Set up the client
+#### 3. Set up the client
 In a separate terminal:
 ```bash
 cd client
@@ -132,7 +189,7 @@ Then start the dev server:
 npm run dev
 ```
 
-### 4. Open it
+#### 4. Open it
 Visit the local URL Vite prints (usually `http://localhost:5173`), and remember to switch your browser into a mobile device view, per the note at the top of this README.
 
 ---
@@ -165,5 +222,5 @@ Visit the local URL Vite prints (usually `http://localhost:5173`), and remember 
 - Ridgeline plots (showing how color-distribution shape changes over time) are planned but not yet implemented.
 - Account deletion is not yet implemented.
 - The color-extraction algorithm involves randomized initialization (k-means++), so re-analyzing the exact same image can occasionally produce very slightly different results between runs.
-- This will soon be deployed via AWS with CI/CD done by GitHub Actions; there will also be containerization of this app with Docker soon!
+- This will soon be deployed via AWS with CI/CD done by GitHub Actions.
 - And so much more!

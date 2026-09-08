@@ -1,0 +1,31 @@
+services:
+  server:
+    build:
+      context: ./server
+
+    container_name: huemetry-server
+
+    env_file:
+      - ./server/.env
+
+    environment:
+      SERVER_PORT: 3000
+      FRONTEND_URL: http://localhost:4173
+      DATABASE_URL: postgresql://hansgupta:@host.docker.internal:5432/artlog
+
+    ports:
+      - "3000:3000"
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_API_URL: http://localhost:3000
+
+    container_name: huemetry-client
+
+    ports:
+      - "4173:4173"
+
+    depends_on:
+      - server
